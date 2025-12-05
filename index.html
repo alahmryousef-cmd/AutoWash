@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoWash - نظام الغسيل الذاتي</title>
+    <style>
+        :root {
+            --primary-green: #859367;
+            --beige: #F2F1EE;
+            --dark-text: #333333;
+            --light-text: #FFFFFF;
+            --transition: all 0.3s ease;
+            --border-radius: 8px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--beige);
+            color: var(--dark-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        header {
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            max-width: 300px;
+            height: auto;
+            margin: 0 auto;
+            display: block;
+            transition: var(--transition);
+        }
+
+        .logo-placeholder {
+            width: 300px;
+            height: 100px;
+            background-color: var(--primary-green);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            margin: 0 auto;
+        }
+
+        .main-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .step {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .step.active {
+            display: flex;
+        }
+
+        .step-title {
+            font-size: 1.8rem;
+            color: var(--primary-green);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid var(--primary-green);
+            border-radius: var(--border-radius);
+            padding: 20px 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .option-btn:hover {
+            background-color: var(--primary-green);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .option-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .option-btn .english {
+            font-size: 1.4rem;
+        }
+
+        .option-btn .arabic {
+            font-size: 1.2rem;
+        }
+
+        .confirmation-message {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .confirmation-message p {
+            font-size: 1.4rem;
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        .arrow-down {
+            font-size: 2.5rem;
+            color: var(--primary-green);
+            animation: bounce 2s infinite;
+        }
+
+        .confirm-btn {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .confirm-btn:hover {
+            background-color: #75815a;
+            transform: translateY(-3px);
+        }
+
+        .confirm-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .summary-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .summary-title {
+            font-size: 1.4rem;
+            color: var(--primary-green);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-label {
+            font-weight: 600;
+        }
+
+        .summary-value {
+            color: var(--primary-green);
+        }
+
+        .back-btn {
+            background-color: transparent;
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+            border-radius: var(--border-radius);
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            align-self: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .back-btn:hover {
+            background-color: var(--primary-green);
+            color: white;
+        }
+
+        .payment-device {
+            background-color: #333;
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .payment-screen {
+            background-color: #222;
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .payment-text {
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .payment-timer {
+            font-size: 2rem;
+            color: var(--primary-green);
+            font-weight: bold;
+        }
+
+        .card-slot {
+            width: 80%;
+            height: 5px;
+            background-color: #555;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .payment-success {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .success-check {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: var(--primary-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            animation: scaleIn 0.5s ease forwards;
+        }
+
+        .payment-instruction {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .door-container {
+            background-color: #ddd;
+            border-radius: 10px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .door {
+            width: 200px;
+            height: 300px;
+            background-color: #aaa;
+            border: 5px solid #888;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 1s ease;
+        }
+
+        .door.open {
+            transform: rotateY(90deg);
+        }
+
+        .door-handle {
+            width: 20px;
+            height: 40px;
+            background-color: #666;
+            border-radius: 10px;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .door-instruction {
+            font-size: 1.4rem;
+            color: var(--primary-green);
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 500px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: var(--primary-green);
+            margin-bottom: 10px;
+        }
+
+        .success-title {
+            font-size: 1.8rem;
+            color: var(--primary-green);
+        }
+
+        .success-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .restart-btn:hover {
+            background-color: #75815a;
+            transform: translateY(-3px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes scaleIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Responsive styles */
+        @media (max-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .step-title {
+                font-size: 1.5rem;
+            }
+            
+            .option-btn {
+                padding: 15px 10px;
+            }
+            
+            .confirmation-message p {
+                font-size: 1.2rem;
+            }
+            
+            .payment-device {
+                max-width: 350px;
+            }
+            
+            .door {
+                width: 180px;
+                height: 280px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                gap: 20px;
+            }
+            
+            .logo-placeholder {
+                width: 250px;
+                height: 80px;
+            }
+            
+            .step-title {
+                font-size: 1.3rem;
+            }
+            
+            .option-btn .english {
+                font-size: 1.2rem;
+            }
+            
+            .option-btn .arabic {
+                font-size: 1rem;
+            }
+            
+            .payment-device {
+                max-width: 300px;
+                padding: 20px;
+            }
+            
+            .payment-text {
+                font-size: 1.3rem;
+            }
+            
+            .door {
+                width: 160px;
+                height: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-placeholder"><img src="img/logo.png" alt="AutoWash Logo" class="logo"></div>
+        </header>
+
+        <main class="main-section">
+            <!--Service Selection -->
+            <section id="step1" class="step active">
+                <h2 class="step-title">اختر نوع الخدمة</h2>
+                <div class="options-container">
+                    <button class="option-btn" data-next="step2" data-service="iron">
+                        <span class="english">Iron</span>
+                        <span class="arabic">كوي</span>
+                    </button>
+                    <button class="option-btn" data-next="step2" data-service="wash">
+                        <span class="english">Wash</span>
+                        <span class="arabic">غسيل</span>
+                    </button>
+                    <button class="option-btn" data-next="step2" data-service="wash-iron">
+                        <span class="english">Wash & Iron</span>
+                        <span class="arabic">غسيل وكوي</span>
+                    </button>
+                </div>
+            </section>
+
+            <!--Item Type Selection -->
+            <section id="step2" class="step">
+                <button class="back-btn" data-back="step1">رجوع</button>
+                <h2 class="step-title">اختر نوع الغسيل</h2>
+                <div class="options-container">
+                    <button class="option-btn" data-next="step3" data-item="clothes">
+                        <span class="english">Clothes</span>
+                        <span class="arabic">ملابس</span>
+                    </button>
+                    <button class="option-btn" data-next="step4" data-item="shmagh">
+                        <span class="english">Shmagh</span>
+                        <span class="arabic">شماغ</span>
+                    </button>
+                </div>
+            </section>
+
+            <!--Clothes Type Selection -->
+            <section id="step3" class="step">
+                <button class="back-btn" data-back="step2">رجوع</button>
+                <h2 class="step-title">اختر نوع الملابس</h2>
+                <div class="options-container">
+                    <button class="option-btn" data-next="step4" data-clothes="thobe">
+                        <span class="english">Thobe</span>
+                        <span class="arabic">ثوب</span>
+                    </button>
+                    <button class="option-btn" data-next="step4" data-clothes="tshirt-pants">
+                        <span class="english">T-shirt/Pants</span>
+                        <span class="arabic">تيشيرت/بنطلون</span>
+                    </button>
+
+                     <button class="option-btn" data-next="step4" data-clothes="tshirt-pants">
+                        <span class="english">Abayah</span>
+                        <span class="arabic">عباية</span>
+                    </button>
+                </div>
+            </section>
+
+            <!--Color Selection -->
+            <section id="step4" class="step">
+                <button class="back-btn" data-back="step3">رجوع</button>
+                <h2 class="step-title">اختر اللون</h2>
+                <div class="options-container">
+                    <button class="option-btn" data-next="step5" data-color="white">
+                        <span class="english">White</span>
+                        <span class="arabic">أبيض</span>
+                    </button>
+                    <button class="option-btn" data-next="step5" data-color="colors">
+                        <span class="english">Colors</span>
+                        <span class="arabic">ألوان</span>
+                    </button>
+                </div>
+            </section>
+
+            <!--Confirmation -->
+            <section id="step5" class="step">
+                <button class="back-btn" data-back="step4">رجوع</button>
+                <h2 class="step-title">تأكيد الطلب</h2>
+                
+                <div class="summary-container">
+                    <h3 class="summary-title">ملخص الطلب</h3>
+                    <div class="summary-item">
+                        <span class="summary-label">الخدمة:</span>
+                        <span class="summary-value" id="summary-service">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">النوع:</span>
+                        <span class="summary-value" id="summary-item">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">الملابس:</span>
+                        <span class="summary-value" id="summary-clothes">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">اللون:</span>
+                        <span class="summary-value" id="summary-color">-</span>
+                    </div>
+                </div>
+                
+                <div class="confirmation-message">
+                    <p>الرجاء المتابعة للدفع</p>
+                    <button class="confirm-btn" id="confirm-btn">
+                        <span class="arabic">الدفع</span>
+                    </button>
+                </div>
+            </section>
+
+            <!--Payment Device -->
+            <section id="step6" class="step">
+                <h2 class="step-title">الدفع</h2>
+                
+                <div class="payment-device">
+                    <div class="payment-screen">
+                        <div id="payment-processing">
+                            <p class="payment-text">يرجى إدخال البطاقة</p>
+                            <p class="payment-timer" id="payment-timer">5</p>
+                            <div class="card-slot"></div>
+                            <p class="payment-instruction">امسح البطاقة في منتصف الشاشة</p>
+                        </div>
+                        
+                        <div class="payment-success" id="payment-success">
+                            <div class="success-check">✓</div>
+                            <p class="payment-text">تم الدفع بنجاح!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 7: Open Door -->
+            <section id="step7" class="step">
+                <h2 class="step-title">ضع الملابس</h2>
+                
+                <div class="door-container">
+                    <div class="door" id="washing-door">
+                        <div class="door-handle"></div>
+                    </div>
+                    <p class="door-instruction">الباب مفتوح، يرجى وضع الملابس داخل الجهاز</p>
+                    <button class="confirm-btn" id="close-door-btn">
+                        <span class="arabic">تم</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Success Message -->
+            <section id="success-message" class="success-message">
+                <div class="success-icon">✓</div>
+                <h2 class="success-title">تم تأكيد الطلب بنجاح!</h2>
+                <p class="success-text">سيتم البدء في معالجة طلبك قريباً</p>
+                <button class="restart-btn" id="restart-btn">
+                    <span class="arabic">بدء طلب جديد</span>
+                </button>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Track user selections
+        let userSelection = {
+            service: null,
+            item: null,
+            clothes: null,
+            color: null
+        };
+
+        // Get all step elements
+        const steps = document.querySelectorAll('.step');
+        
+        // Function to show a specific step
+        function showStep(stepId) {
+            steps.forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById(stepId).classList.add('active');
+            
+            // Update summary if we're on the confirmation step
+            if (stepId === 'step5') {
+                updateOrderSummary();
+            }
+            
+            // Start payment process if we're on the payment step
+            if (stepId === 'step6') {
+                startPaymentProcess();
+            }
+            
+            // Open door if we're on the door step
+            if (stepId === 'step7') {
+                setTimeout(openDoor, 500);
+            }
+        }
+
+        // Update order summary
+        function updateOrderSummary() {
+            const serviceMap = {
+                'iron': 'كوي',
+                'wash': 'غسيل',
+                'wash-iron': 'غسيل وكوي'
+            };
+            
+            const itemMap = {
+                'clothes': 'ملابس',
+                'shmagh': 'شماغ'
+            };
+            
+            const clothesMap = {
+                'thobe': 'ثوب',
+                'tshirt-pants': 'تيشيرت/بنطلون'
+            };
+            
+            const colorMap = {
+                'white': 'أبيض',
+                'colors': 'ألوان'
+            };
+            
+            document.getElementById('summary-service').textContent = 
+                userSelection.service ? serviceMap[userSelection.service] : '-';
+            document.getElementById('summary-item').textContent = 
+                userSelection.item ? itemMap[userSelection.item] : '-';
+            document.getElementById('summary-clothes').textContent = 
+                userSelection.clothes ? clothesMap[userSelection.clothes] : '-';
+            document.getElementById('summary-color').textContent = 
+                userSelection.color ? colorMap[userSelection.color] : '-';
+        }
+
+        // Start payment process
+        function startPaymentProcess() {
+            let seconds = 5;
+            const timerElement = document.getElementById('payment-timer');
+            const paymentProcessing = document.getElementById('payment-processing');
+            const paymentSuccess = document.getElementById('payment-success');
+            
+            const countdown = setInterval(() => {
+                seconds--;
+                timerElement.textContent = seconds;
+                
+                if (seconds <= 0) {
+                    clearInterval(countdown);
+                    // Show success
+                    paymentProcessing.style.display = 'none';
+                    paymentSuccess.style.display = 'flex';
+                    
+                    // Move to next step after a short delay
+                    setTimeout(() => {
+                        showStep('step7');
+                    }, 2000);
+                }
+            }, 1000);
+        }
+
+        // Open door
+        function openDoor() {
+            const door = document.getElementById('washing-door');
+            door.classList.add('open');
+        }
+
+        // Add event listeners to option buttons
+        document.querySelectorAll('.option-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Store selection based on data attributes
+                if (this.dataset.service) userSelection.service = this.dataset.service;
+                if (this.dataset.item) userSelection.item = this.dataset.item;
+                if (this.dataset.clothes) userSelection.clothes = this.dataset.clothes;
+                if (this.dataset.color) userSelection.color = this.dataset.color;
+                
+                // Navigate to next step
+                if (this.dataset.next) {
+                    showStep(this.dataset.next);
+                }
+            });
+        });
+
+        // Add event listeners to back buttons
+        document.querySelectorAll('.back-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                if (this.dataset.back) {
+                    showStep(this.dataset.back);
+                }
+            });
+        });
+
+        // Handle confirmation button
+        document.getElementById('confirm-btn').addEventListener('click', function() {
+            showStep('step6');
+        });
+
+        // Handle close door button
+        document.getElementById('close-door-btn').addEventListener('click', function() {
+            // Hide all steps and show success message
+            steps.forEach(step => {
+                step.classList.remove('active');
+            });
+            document.getElementById('success-message').style.display = 'flex';
+        });
+
+        // Handle restart button
+        document.getElementById('restart-btn').addEventListener('click', function() {
+            // Reset selections
+            userSelection = {
+                service: null,
+                item: null,
+                clothes: null,
+                color: null
+            };
+            
+            // Hide success message and show first step
+            document.getElementById('success-message').style.display = 'none';
+            showStep('step1');
+        });
+
+        // For accessibility - add keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                // Reset to first step on Escape key
+                showStep('step1');
+            }
+        });
+    </script>
+</body>
+</html>
